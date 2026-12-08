@@ -1,0 +1,52 @@
+
+module fifo_async(din,wclk,rclk,w,r,rst,dout,full,empty);
+input [7:0]din;
+input wclk,rclk,w,r,rst;
+output reg[7:0]dout;
+output full,empty;
+reg [7:0]mem[7:0];
+reg [3:0]wtpr,rtpr;
+reg [3:0]w0,w1,r0,r1;
+//write
+always @(posedge wclk or posedge rst)begin
+if(rst)
+wtpr<=0;
+else if (!full && w)begin
+mem[wtpr[2:0]]<=din;
+wtpr<=wtpr+1'b1;
+end
+end
+//read
+always @(posedge rclk or posedge rst)begin
+if(rst)
+rtpr<=0;
+else if(!empty && r)begin
+#1;dout<=mem[rtpr[2:0]];
+rtpr<=rtpr+1'b1;
+end
+end 
+//write block
+always @(posedge rclk or posedge rst)begin
+if(rst)begin
+w0<=0;
+w1<=0;
+end
+else begin
+w0<=wtpr;
+w1<=w0;
+end
+end
+//read block
+always @(posedge wclk or posedge rst)begin
+if(rst)begin
+r0<=0;
+r1<=0;
+end
+else begin
+r0<=rtpr;
+r1<=r0;
+end
+end
+assign full=((r1[2:0]==wtpr[2:0])&&(wtpr[3]!=r1[3]));
+assign empty=(w1==rtpr);
+endmodule
