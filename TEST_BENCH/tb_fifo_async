@@ -1,0 +1,30 @@
+module tb_fifo_async;
+reg [7:0]din;
+reg wclk,rclk,w,r,rst;
+wire [7:0]dout;
+wire full,empty;
+always #5wclk=~wclk;
+always #10rclk=~rclk;
+fifo_async ffs(din,wclk,rclk,w,r,rst,dout,full,empty);
+initial begin
+wclk=1'b0;rclk=1'b0;w=1'b0;r=1'b0;rst=1'b1;din=1'b0;
+@(posedge wclk);rst=1'b0;
+repeat(8)begin
+    w=1'b1;
+    din=$random;
+    @(posedge wclk);
+end
+w=1'b0;
+repeat(9)begin
+    r=1'b1;
+    @(posedge rclk);
+end
+r=1'b0;
+//repeat(4)begin
+//    r=1'b1;
+//    @(posedge rclk);
+//end
+//r=1'b0;
+$finish;
+end
+endmodule
